@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>W Ads 2026 플레이샵 — 팀 점수판</title>
+<style>
+/* ── RESET & BASE ─────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box; margin: 0; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+:root {
+  --font: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕",
+          "Noto Sans KR", "나눔고딕", NanumGothic, sans-serif;
+  --bg:           #f7f9f7;
+  --bg2:          #ffffff;
+  --surface:      #f0f7f0;
+  --border:       #d4ecd4;
+  --border-mid:   #b2dbb2;
+  --green:        #2db55d;
+  --green-dark:   #1e9448;
+  --green-light:  #e8f7ee;
+  --green-mid:    #a8dbb8;
+  --text:         #1a1a1a;
+  --text2:        #555f55;
+  --text3:        #9aab9a;
+  --gold:         #b8860b;
+  --gold-bg:      #fdf6dc;
+  --gold-border:  #e8d080;
+  --silver:       #5a6a7a;
+  --silver-bg:    #f2f4f6;
+  --silver-border:#c8d0d8;
+  --bronze:       #96501e;
+  --bronze-bg:    #fdf0e8;
+  --bronze-border:#e0c0a0;
+  --red:          #d94040;
+  --red-light:    #fdf0f0;
+  --red-border:   #f0c0c0;
+  --r:  16px;
+  --rsm: 10px;
+  --rxs: 7px;
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 4rem;
+  word-break: keep-all;
+}
+button, input, select { font-family: var(--font); }
+
+/* ── HEADER ───────────────────────────────────── */
+.header {
+  background: var(--bg2);
+  border-bottom: 1.5px solid var(--border);
+  padding: 1.2rem 1.2rem 1rem;
+  position: relative;
+}
+.header-top {
+  display: flex; align-items: center; gap: 9px;
+  padding-right: 34px; margin-bottom: 9px;
+}
+.logo-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--green); flex-shrink: 0;
+}
+.header h1 {
+  font-size: 16px; font-weight: 700;
+  color: var(--text); line-height: 1.35; letter-spacing: -0.01em;
+}
+.header h1 em { font-style: normal; color: var(--green); }
+.header-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.meta-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11.5px; color: var(--text2);
+  background: var(--green-light); border: 1px solid var(--border);
+  border-radius: 20px; padding: 3px 9px; white-space: nowrap;
+}
+
+/* ── LIVE BADGE ───────────────────────────────── */
+.live-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10.5px; font-weight: 700; color: var(--green);
+  background: var(--green-light); border: 1px solid var(--border);
+  border-radius: 20px; padding: 3px 8px; letter-spacing: 0.04em;
+}
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+  animation: blink 1.6s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* ── HIDDEN ADMIN TRIGGER ─────────────────────── */
+.admin-trigger {
+  position: absolute; top: 13px; right: 13px;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: transparent; border: none;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0.15; transition: opacity 0.25s; cursor: pointer;
+}
+.admin-trigger:hover { opacity: 0.4; }
+
+/* ── STATS ROW ────────────────────────────────── */
+.stats-row {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 8px; padding: 1rem 1.2rem;
+}
+.stat-card {
+  background: var(--bg2); border: 1.5px solid var(--border);
+  border-radius: var(--rsm); padding: 11px 8px; text-align: center;
+}
+.stat-card.hl { border-color: var(--green); background: var(--green-light); }
+.stat-num { font-size: 23px; font-weight: 700; color: var(--green); line-height: 1; letter-spacing: -0.02em; }
+.stat-label { font-size: 10.5px; color: var(--text2); margin-top: 4px; }
+
+/* ── POINTS LEGEND ────────────────────────────── */
+.pts-legend { display: flex; gap: 6px; padding: 0 1.2rem 1rem; }
+.pt { flex:1; border-radius: var(--rxs); padding: 8px 4px; text-align: center; border: 1.5px solid; }
+.pt.p1 { background: var(--gold-bg);   border-color: var(--gold-border); }
+.pt.p2 { background: var(--silver-bg); border-color: var(--silver-border); }
+.pt.p3 { background: var(--bronze-bg); border-color: var(--bronze-border); }
+.pt-num { font-size: 19px; font-weight: 700; line-height: 1; }
+.p1 .pt-num { color: var(--gold); }
+.p2 .pt-num { color: var(--silver); }
+.p3 .pt-num { color: var(--bronze); }
+.pt-lbl { font-size: 10.5px; margin-top: 3px; }
+.p1 .pt-lbl { color: var(--gold); }
+.p2 .pt-lbl { color: var(--silver); }
+.p3 .pt-lbl { color: var(--bronze); }
+
+/* ── TABS ─────────────────────────────────────── */
+.tabs {
+  display: flex; margin: 0 1.2rem 1rem;
+  background: var(--bg2); border: 1.5px solid var(--border);
+  border-radius: var(--rsm); padding: 3px; gap: 3px;
+}
+.tab {
+  flex:1; padding: 8px 4px; text-align: center;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  border-radius: 8px; cursor: pointer; border: none;
+  background: transparent; transition: background .18s, color .18s;
+  user-select: none;
+}
+.tab.on { background: var(--green); color: #fff; font-weight: 700; }
+
+/* ── SECTION ──────────────────────────────────── */
+.sec { padding: 0 1.2rem; }
+
+/* ── RANK CARDS ───────────────────────────────── */
+.rank-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 15px; background: var(--bg2);
+  border: 1.5px solid var(--border); border-radius: var(--r);
+  margin-bottom: 8px; position: relative; overflow: hidden;
+}
+.rank-card::before {
+  content: ''; position: absolute; left:0; top:0; bottom:0;
+  width: 4px; background: var(--border-mid);
+}
+.rank-card.r1 { border-color: var(--gold-border); }
+.rank-card.r1::before { background: var(--gold); }
+.rank-card.r2 { border-color: var(--silver-border); }
+.rank-card.r2::before { background: var(--silver); }
+.rank-card.r3 { border-color: var(--bronze-border); }
+.rank-card.r3::before { background: var(--bronze); }
+.rank-badge {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; flex-shrink: 0;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--text2);
+}
+.r1 .rank-badge { background: var(--gold-bg);   border-color: var(--gold-border);   color: var(--gold); }
+.r2 .rank-badge { background: var(--silver-bg); border-color: var(--silver-border); color: var(--silver); }
+.r3 .rank-badge { background: var(--bronze-bg); border-color: var(--bronze-border); color: var(--bronze); }
+.rank-info { flex:1; min-width:0; }
+.rank-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-meta { font-size: 11.5px; color: var(--text3); margin-top: 2px; }
+.rank-bar-bg { margin-top: 7px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.rank-bar { height: 100%; border-radius: 2px; background: var(--green-mid); transition: width .55s cubic-bezier(.4,0,.2,1); }
+.r1 .rank-bar { background: var(--gold); }
+.r2 .rank-bar { background: var(--silver); }
+.r3 .rank-bar { background: var(--bronze); }
+.rank-score { text-align: right; flex-shrink: 0; }
+.rank-score-num { font-size: 27px; font-weight: 700; line-height: 1; color: var(--text2); letter-spacing: -0.03em; }
+.r1 .rank-score-num { color: var(--gold); }
+.r2 .rank-score-num { color: var(--silver); }
+.r3 .rank-score-num { color: var(--bronze); }
+.rank-score-unit { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ── EMPTY STATE ──────────────────────────────── */
+.empty { text-align: center; padding: 3rem 1rem; color: var(--text3); font-size: 14px; line-height: 2; }
+.empty-ico { font-size: 38px; display: block; margin-bottom: 8px; }
+
+/* ── HISTORY ──────────────────────────────────── */
+.hist-card { background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--r); margin-bottom: 8px; overflow: hidden; }
+.hist-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 15px; border-bottom: 1px solid var(--border); background: var(--green-light);
+}
+.hist-name { font-size: 13.5px; font-weight: 700; }
+.hist-num { font-size: 11px; font-weight: 700; color: var(--green); background: #fff; border: 1px solid var(--border); padding: 2px 9px; border-radius: 20px; }
+.hist-badges { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 15px; }
+.hb { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 500; border: 1px solid; }
+.hb1 { background: var(--gold-bg);   color: var(--gold);   border-color: var(--gold-border); }
+.hb2 { background: var(--silver-bg); color: var(--silver); border-color: var(--silver-border); }
+.hb3 { background: var(--bronze-bg); color: var(--bronze); border-color: var(--bronze-border); }
+
+/* ── ADMIN BAR ────────────────────────────────── */
+.admin-bar {
+  display: none; align-items: center; justify-content: space-between;
+  margin: 0 1.2rem 1rem; padding: 9px 13px;
+  background: var(--green-light); border: 1.5px solid var(--border-mid); border-radius: var(--rsm);
+}
+.admin-bar.on { display: flex; }
+.admin-bar-lbl { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--green-dark); }
+.logout-btn { font-size: 12px; color: var(--text3); background: none; border: 1px solid var(--border-mid); border-radius: 20px; padding: 4px 12px; cursor: pointer; transition: background .15s, color .15s; }
+.logout-btn:hover { background: var(--bg2); color: var(--text2); }
+
+/* ── FORM BLOCKS ──────────────────────────────── */
+.form-block {
+  background: var(--bg2); border: 1.5px solid var(--border);
+  border-radius: var(--r); padding: 15px; margin: 0 1.2rem 10px;
+}
+.form-title {
+  font-size: 11.5px; font-weight: 700; color: var(--green-dark);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding-bottom: 10px; margin-bottom: 13px; border-bottom: 1px solid var(--border);
+}
+.lbl { display: block; font-size: 11.5px; font-weight: 500; color: var(--text2); margin-bottom: 5px; }
+.ig { margin-bottom: 10px; }
+.inp {
+  width: 100%; padding: 10px 12px;
+  background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--rsm);
+  font-size: 14px; color: var(--text); outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  -webkit-appearance: none; appearance: none;
+}
+.inp:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(45,181,93,.1); }
+.inp::placeholder { color: var(--text3); }
+.sel {
+  width: 100%; padding: 10px 30px 10px 12px;
+  background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--rsm);
+  font-size: 13px; color: var(--text); outline: none;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239aab9a' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+  transition: border-color .2s;
+}
+.sel:focus { border-color: var(--green); }
+.rank-sel-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.rsw { display: flex; flex-direction: column; gap: 5px; }
+.rsl { font-size: 11px; font-weight: 700; text-align: center; padding: 4px 2px; border-radius: var(--rxs); border: 1px solid; }
+.rl1 { background: var(--gold-bg);   color: var(--gold);   border-color: var(--gold-border); }
+.rl2 { background: var(--silver-bg); color: var(--silver); border-color: var(--silver-border); }
+.rl3 { background: var(--bronze-bg); color: var(--bronze); border-color: var(--bronze-border); }
+
+/* ── SCORE TABLE ──────────────────────────────── */
+.sc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sc-table th { text-align: left; padding: 6px 8px; font-size: 11px; font-weight: 600; color: var(--text3); background: var(--surface); border-bottom: 1px solid var(--border); }
+.sc-table th:last-child { text-align: right; }
+.sc-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.sc-table td:last-child { text-align: right; font-weight: 700; color: var(--green); }
+.sc-table tr:last-child td { border-bottom: none; }
+
+/* ── BUTTONS ──────────────────────────────────── */
+.btn {
+  display: block; width: 100%; padding: 11px;
+  border-radius: var(--rsm); font-size: 14px; font-weight: 700;
+  border: none; cursor: pointer; letter-spacing: -0.01em;
+  -webkit-appearance: none; transition: background .15s, transform .1s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-g  { background: var(--green); color: #fff; }
+.btn-g:hover { background: var(--green-dark); }
+.btn-o  { background: transparent; color: var(--text2); border: 1.5px solid var(--border); margin-top: 8px; }
+.btn-o:hover { background: var(--surface); }
+.btn-r  { background: transparent; color: var(--red); border: 1.5px solid var(--red-border); }
+.btn-r:hover { background: var(--red-light); }
+
+/* ── PASSWORD MODAL ───────────────────────────── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.42); z-index: 300;
+  align-items: center; justify-content: center; padding: 1.5rem;
+}
+.overlay.on { display: flex; }
+.modal {
+  background: var(--bg2); border-radius: var(--r);
+  border: 1.5px solid var(--border); width: 100%; max-width: 360px;
+  padding: 24px 22px; position: relative;
+}
+.modal-x {
+  position: absolute; top: 13px; right: 13px;
+  background: none; border: none; font-size: 18px;
+  color: var(--text3); line-height: 1; padding: 4px 6px;
+  border-radius: 6px; cursor: pointer;
+}
+.modal-x:hover { color: var(--text2); background: var(--surface); }
+.modal-ico {
+  width: 50px; height: 50px; border-radius: 50%;
+  background: var(--green-light); border: 1.5px solid var(--border-mid);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin: 0 auto 13px;
+}
+.modal h2 { font-size: 16px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+.modal p  { font-size: 13px; color: var(--text2); text-align: center; line-height: 1.65; margin-bottom: 16px; }
+.modal-err { font-size: 12px; color: var(--red); text-align: center; margin-top: 7px; min-height: 17px; }
+
+/* ── TOAST ────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 26px; left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: var(--green); color: #fff;
+  padding: 9px 18px; border-radius: 30px;
+  font-size: 13px; font-weight: 500;
+  opacity: 0; pointer-events: none;
+  transition: opacity .22s, transform .22s;
+  white-space: nowrap; z-index: 400;
+  box-shadow: 0 3px 16px rgba(45,181,93,.28);
+}
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ════════════════════════════════════ -->
+<header class="header">
+  <div class="header-top">
+    <span class="logo-dot"></span>
+    <h1><em>W Ads</em> 2026 춘천 플레이샵 &middot; 팀 점수판</h1>
+  </div>
+
+  <!-- 숨겨진 관리자 버튼 (반투명 톱니바퀴) -->
+  <button class="admin-trigger" onclick="openModal()" aria-label="설정">
+    <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" width="17" height="17">
+      <circle cx="9" cy="9" r="2.8" stroke="#555" stroke-width="1.5"/>
+      <path d="M9 2v1.4M9 14.6V16M2 9h1.4M14.6 9H16M3.8 3.8l1 1M13.2 13.2l1 1M13.2 3.8l-1 1M3.8 13.2l-1 1"
+            stroke="#555" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <div class="header-meta">
+    <span class="meta-chip">
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+        <rect x="2" y="3" width="12" height="11" rx="2" stroke="#2db55d" stroke-width="1.5"/>
+        <path d="M5 1v3M11 1v3M2 7h12" stroke="#2db55d" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      5/21(목) &middot; 플레이샵 Day
+    </span>
+    <span class="meta-chip">
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+        <path d="M8 2C5.24 2 3 4.24 3 7c0 3.75 5 9 5 9s5-5.25 5-9c0-2.76-2.24-5-5-5z" stroke="#2db55d" stroke-width="1.5"/>
+        <circle cx="8" cy="7" r="1.5" stroke="#2db55d" stroke-width="1.3"/>
+      </svg>
+      춘천 커넥트원
+    </span>
+    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+  </div>
+</header>
+
+<!-- ══ STATS ══════════════════════════════════════ -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-num">7</div>
+    <div class="stat-label">참여 팀</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="s-games">0</div>
+    <div class="stat-label">진행 게임</div>
+  </div>
+  <div class="stat-card hl">
+    <div class="stat-num" id="s-leader" style="font-size:15px">&#8212;</div>
+    <div class="stat-label">현재 1위</div>
+  </div>
+</div>
+
+<!-- ══ POINTS LEGEND ══════════════════════════════ -->
+<div class="pts-legend">
+  <div class="pt p1"><div class="pt-num">8점</div><div class="pt-lbl">🥇 1위</div></div>
+  <div class="pt p2"><div class="pt-num">5점</div><div class="pt-lbl">🥈 2위</div></div>
+  <div class="pt p3"><div class="pt-num">3점</div><div class="pt-lbl">🥉 3위</div></div>
+</div>
+
+<!-- ══ ADMIN BAR (로그인 시 표시) ════════════════ -->
+<div class="admin-bar" id="admin-bar">
+  <div class="admin-bar-lbl">
+    <svg viewBox="0 0 16 16" fill="none" width="14" height="14">
+      <path d="M8 1l1.8 3.6 4 .6-2.9 2.8.7 4L8 10 4.4 12l.7-4L2.2 5.2l4-.6z"
+            stroke="#1e9448" stroke-width="1.3" stroke-linejoin="round"/>
+    </svg>
+    관리자 모드 활성화됨
+  </div>
+  <button class="logout-btn" onclick="doLogout()">로그아웃</button>
+</div>
+
+<!-- ══ TABS ═══════════════════════════════════════ -->
+<div class="tabs">
+  <button class="tab on"  onclick="switchTab('board')">순위판</button>
+  <button class="tab"     onclick="switchTab('history')">게임 기록</button>
+</div>
+
+<!-- ══ TAB: BOARD ═════════════════════════════════ -->
+<div id="tab-board">
+  <div class="sec" id="rankings"></div>
+</div>
+
+<!-- ══ TAB: HISTORY ═══════════════════════════════ -->
+<div id="tab-history" style="display:none">
+  <div class="sec" id="history"></div>
+</div>
+
+<!-- ══ ADMIN PANEL ════════════════════════════════ -->
+<div id="admin-panel" style="display:none">
+
+  <div class="form-block">
+    <div class="form-title">🎮 게임 결과 입력</div>
+    <div class="ig">
+      <label class="lbl">게임 이름</label>
+      <input class="inp" type="text" id="game-name" placeholder="예: 줄다리기, 피구, 퀴즈">
+    </div>
+    <div class="ig">
+      <label class="lbl">순위 선택</label>
+      <div class="rank-sel-row" id="rank-sels"></div>
+    </div>
+    <button class="btn btn-g" onclick="addGame()">결과 저장하기</button>
+  </div>
+
+  <div class="form-block">
+    <div class="form-title">📊 현재 점수 현황</div>
+    <table class="sc-table" id="score-table"></table>
+  </div>
+
+  <div class="form-block">
+    <div class="form-title">🗑 기록 관리</div>
+    <p style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:9px">
+      마지막으로 입력된 게임 결과를 삭제합니다.
+    </p>
+    <p id="last-info" style="font-size:11.5px;color:var(--text3);margin-bottom:10px"></p>
+    <button class="btn btn-r" onclick="deleteLast()">마지막 기록 삭제</button>
+  </div>
+
+  <div class="form-block">
+    <div class="form-title">&#9999;&#65039; 팀 이름 편집</div>
+    <div id="team-inputs" style="display:flex;flex-direction:column;gap:8px"></div>
+    <button class="btn btn-o" onclick="saveTeams()" style="margin-top:12px">팀 이름 저장</button>
+  </div>
+
+</div>
+
+<!-- ══ PASSWORD MODAL ════════════════════════════ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal()">&#10005;</button>
+    <div class="modal-ico">&#128272;</div>
+    <h2>관리자 확인</h2>
+    <p>준비위원 전용 페이지입니다.<br>비밀번호를 입력해 주세요.</p>
+    <input class="inp" type="password" id="pw" placeholder="비밀번호 입력"
+           onkeydown="if(event.key==='Enter')checkPw()">
+    <div class="modal-err" id="pw-err"></div>
+    <button class="btn btn-g" style="margin-top:14px" onclick="checkPw()">확인</button>
+  </div>
+</div>
+
+<!-- ══ TOAST ══════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+var SK  = 'wads2026';
+var PW  = 'webtoonworkshop2026!@#$';
+var PTS = [8, 5, 3];
+var DEF = ['1팀','2팀','3팀','4팀','5팀','6팀','7팀'];
+var isAdmin = false;
+var state   = loadState();
+
+function loadState() {
+  try { var v = localStorage.getItem(SK); if (v) return JSON.parse(v); } catch(e) {}
+  return { teams: DEF.slice(), games: [] };
+}
+function saveState() {
+  try { localStorage.setItem(SK, JSON.stringify(state)); } catch(e) {}
+}
+
+/* 점수 계산 */
+function calcScores() {
+  var s = {};
+  state.teams.forEach(function(t){ s[t] = 0; });
+  state.games.forEach(function(g){
+    g.r.forEach(function(t, i){ if (i < 3 && t in s) s[t] += PTS[i]; });
+  });
+  return s;
+}
+function getRanked() {
+  var s = calcScores();
+  return state.teams.slice().sort(function(a,b){ return s[b]-s[a]; });
+}
+
+/* XSS 방지 */
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* 순위판 */
+function renderBoard() {
+  var sc  = calcScores();
+  var rk  = getRanked();
+  var max = Math.max.apply(null, Object.keys(sc).map(function(k){ return sc[k]; }).concat([1]));
+  var RC  = ['r1','r2','r3'];
+  var MD  = ['&#127945;','&#127946;','&#127947;'];
+  var h = '';
+  rk.forEach(function(t, i) {
+    var pts   = sc[t];
+    var pct   = Math.round(pts / max * 100);
+    var games = state.games.filter(function(g){ return g.r.indexOf(t) >= 0; }).length;
+    var rc    = i < 3 ? RC[i] : '';
+    var badge = i < 3 ? MD[i] : (i + 1);
+    h += '<div class="rank-card '+rc+'">'
+      + '<div class="rank-badge">'+badge+'</div>'
+      + '<div class="rank-info">'
+      +   '<div class="rank-name">'+esc(t)+'</div>'
+      +   '<div class="rank-meta">'+games+'게임 참여</div>'
+      +   '<div class="rank-bar-bg"><div class="rank-bar" style="width:'+pct+'%"></div></div>'
+      + '</div>'
+      + '<div class="rank-score">'
+      +   '<div class="rank-score-num">'+pts+'</div>'
+      +   '<div class="rank-score-unit">점</div>'
+      + '</div>'
+      + '</div>';
+  });
+  if (!h) h = '<div class="empty"><span class="empty-ico">&#127918;</span>게임 결과를 입력하면<br>순위가 표시됩니다.</div>';
+  document.getElementById('rankings').innerHTML = h;
+  document.getElementById('s-games').textContent = state.games.length;
+  var el = document.getElementById('s-leader');
+  if (state.games.length) {
+    el.textContent   = rk[0];
+    el.style.fontSize = rk[0].length > 4 ? '12px' : '15px';
+  } else {
+    el.innerHTML     = '&#8212;';
+    el.style.fontSize = '15px';
+  }
+}
+
+/* 게임 기록 */
+function renderHistory() {
+  var el = document.getElementById('history');
+  if (!state.games.length) {
+    el.innerHTML = '<div class="empty"><span class="empty-ico">&#128203;</span>아직 입력된 게임 기록이 없습니다.</div>';
+    return;
+  }
+  var BL = ['hb1','hb2','hb3'];
+  var RL = ['&#127945; 1위','&#127946; 2위','&#127947; 3위'];
+  var h = '';
+  var rev = state.games.slice().reverse();
+  rev.forEach(function(g, ri) {
+    var idx = state.games.length - ri;
+    var badges = g.r.slice(0,3).map(function(t,i){
+      return '<span class="hb '+BL[i]+'">'+esc(t)+' '+RL[i]+'</span>';
+    }).join('');
+    h += '<div class="hist-card">'
+      + '<div class="hist-head">'
+      +   '<div class="hist-name">'+esc(g.n)+'</div>'
+      +   '<div class="hist-num">Game '+idx+'</div>'
+      + '</div>'
+      + '<div class="hist-badges">'+badges+'</div>'
+      + '</div>';
+  });
+  el.innerHTML = h;
+}
+
+/* 관리자 패널 */
+function renderAdmin() {
+  buildSelects();
+  buildScoreTable();
+  buildTeamInputs();
+}
+function buildSelects() {
+  var rk   = getRanked();
+  var sc   = calcScores();
+  var opts = rk.map(function(t){ return '<option value="'+esc(t)+'">'+esc(t)+' ('+sc[t]+'점)</option>'; }).join('');
+  var CFG  = [
+    {cls:'rl1', txt:'&#127945; 1위 (8점)'},
+    {cls:'rl2', txt:'&#127946; 2위 (5점)'},
+    {cls:'rl3', txt:'&#127947; 3위 (3점)'}
+  ];
+  var h = '';
+  CFG.forEach(function(c, i) {
+    h += '<div class="rsw">'
+      +   '<span class="rsl '+c.cls+'">'+c.txt+'</span>'
+      +   '<select class="sel" id="rs'+i+'">'+opts+'</select>'
+      + '</div>';
+  });
+  document.getElementById('rank-sels').innerHTML = h;
+  if (rk.length >= 2) document.getElementById('rs1').selectedIndex = 1;
+  if (rk.length >= 3) document.getElementById('rs2').selectedIndex = 2;
+}
+function buildScoreTable() {
+  var sc   = calcScores();
+  var rk   = getRanked();
+  var MD   = ['&#127945;','&#127946;','&#127947;'];
+  var h    = '<tr><th>#</th><th>팀</th><th>게임</th><th>점수</th></tr>';
+  rk.forEach(function(t, i) {
+    var g = state.games.filter(function(x){ return x.r.indexOf(t)>=0; }).length;
+    h += '<tr>'
+      + '<td>'+(i < 3 ? MD[i] : i+1)+'</td>'
+      + '<td><strong>'+esc(t)+'</strong></td>'
+      + '<td style="color:var(--text2)">'+g+'게임</td>'
+      + '<td>'+sc[t]+'</td>'
+      + '</tr>';
+  });
+  document.getElementById('score-table').innerHTML = h;
+  var last = state.games.length ? state.games[state.games.length-1] : null;
+  document.getElementById('last-info').textContent = last
+    ? '최근: "'+last.n+'" — '+last.r.slice(0,3).join(', ')
+    : '삭제할 기록이 없습니다.';
+}
+function buildTeamInputs() {
+  var h = '';
+  state.teams.forEach(function(t, i) {
+    h += '<input class="inp" id="tn'+i+'" value="'+esc(t)+'" placeholder="팀 '+(i+1)+' 이름">';
+  });
+  document.getElementById('team-inputs').innerHTML = h;
+}
+
+/* 관리자 액션 */
+function addGame() {
+  var n  = (document.getElementById('game-name').value.trim()) || ('게임 '+(state.games.length+1));
+  var r0 = document.getElementById('rs0').value;
+  var r1 = document.getElementById('rs1').value;
+  var r2 = document.getElementById('rs2').value;
+  if ((r0===r1)||(r0===r2)||(r1===r2)) { toast('각 순위에 서로 다른 팀을 선택하세요'); return; }
+  state.games.push({ n:n, r:[r0,r1,r2] });
+  saveState();
+  document.getElementById('game-name').value = '';
+  renderAll();
+  toast('"'+n+'" 결과가 저장됐어요 ✓');
+}
+function deleteLast() {
+  if (!state.games.length) { toast('삭제할 기록이 없어요'); return; }
+  var g = state.games.pop();
+  saveState(); renderAll();
+  toast('"'+g.n+'" 기록이 삭제됐어요');
+}
+function saveTeams() {
+  var nxt = state.teams.map(function(_,i){
+    return document.getElementById('tn'+i).value.trim() || state.teams[i];
+  });
+  state.games.forEach(function(g){
+    g.r = g.r.map(function(t){
+      var idx = state.teams.indexOf(t);
+      return idx >= 0 ? nxt[idx] : t;
+    });
+  });
+  state.teams = nxt;
+  saveState(); renderAll();
+  toast('팀 이름이 저장됐어요 ✓');
+}
+
+/* 탭 */
+function switchTab(id) {
+  ['board','history'].forEach(function(v, i) {
+    document.getElementById('tab-'+v).style.display = v===id ? 'block' : 'none';
+    document.querySelectorAll('.tab')[i].classList.toggle('on', v===id);
+  });
+  if (id === 'history') renderHistory();
+}
+
+/* 모달 */
+function openModal() {
+  if (isAdmin) return;
+  document.getElementById('overlay').classList.add('on');
+  setTimeout(function(){ document.getElementById('pw').focus(); }, 80);
+}
+function closeModal() {
+  document.getElementById('overlay').classList.remove('on');
+  document.getElementById('pw').value = '';
+  document.getElementById('pw-err').textContent = '';
+}
+function checkPw() {
+  if (document.getElementById('pw').value === PW) {
+    isAdmin = true;
+    closeModal();
+    document.getElementById('admin-bar').classList.add('on');
+    document.getElementById('admin-panel').style.display = 'block';
+    renderAdmin();
+    toast('관리자 모드 활성화 ✓');
+  } else {
+    document.getElementById('pw-err').textContent = '비밀번호가 올바르지 않습니다.';
+    document.getElementById('pw').value = '';
+    document.getElementById('pw').focus();
+  }
+}
+function doLogout() {
+  isAdmin = false;
+  document.getElementById('admin-bar').classList.remove('on');
+  document.getElementById('admin-panel').style.display = 'none';
+  toast('로그아웃됐어요');
+}
+
+/* 전체 렌더 */
+function renderAll() {
+  renderBoard();
+  if (document.getElementById('tab-history').style.display !== 'none') renderHistory();
+  if (isAdmin) renderAdmin();
+}
+
+/* 토스트 */
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('on'); }, 2400);
+}
+
+/* 폴링 (5초) */
+setInterval(function() {
+  var fresh = loadState();
+  if (JSON.stringify(fresh) !== JSON.stringify(state)) {
+    state = fresh;
+    renderBoard();
+    if (document.getElementById('tab-history').style.display !== 'none') renderHistory();
+    if (isAdmin) renderAdmin();
+  }
+}, 5000);
+
+/* 초기 렌더 */
+renderBoard();
+renderHistory();
+</script>
+</body>
+</html>
